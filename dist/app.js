@@ -7,29 +7,56 @@ names.forEach((n,i)=>{let b=el('button',n,()=>home(i));b.prepend(Object.assign(n
 function home(i=m){stopPlay();m=i;data=media[i];groups=d3.group(data,d=>d[0]);mode.innerHTML='<img src="'+icons[i]+'.svg"><span>'+names[i]+'</span>⌄';show('home')}
 function clock(){if($('time'))$('time').textContent=new Date().toLocaleTimeString('zh',{hour:'2-digit',minute:'2-digit'})}setInterval(clock,10000)
 function row(t,f,label){let a=el('article'),b=el('button',t,f);a.append(b);if(label)a.append(el('small',label));list.append(a);return a}
-function channels(arr){
- list.replaceChildren();if(!arr.length)list.append(el('p','暂无频道'))
- for(let d of arr){let a=row(flag(d[0])+'  '+d[1],()=>play(d));let b=el('button',fav.has(d[2])?'★':'☆',()=>{fav.has(d[2])?fav.delete(d[2]):fav.add(d[2]);localStorage.wave=JSON.stringify([...fav]);b.textContent=fav.has(d[2])?'★':'☆';if(view==='fav')show('fav')});b.title='收藏';a.append(b)}
+const cats={news:'新闻',general:'综合',music:'音乐',sports:'体育',entertainment:'娱乐',movies:'电影',kids:'儿童',documentary:'纪录片',education:'教育',culture:'文化',religious:'宗教',legislative:'议会',series:'电视剧',lifestyle:'生活',shop:'购物',animation:'动画',comedy:'喜剧',business:'财经',travel:'旅游',classic:'经典',outdoor:'户外',family:'家庭',cooking:'美食',science:'科学',auto:'汽车',public:'公共',relax:'放松',weather:'天气',interactive:'互动'}
+const category=d=>cats[d[3]]||d[3], youtube=d=>/^[a-zA-Z0-9_-]{11}$/.test(d[2])
+let recentList=JSON.parse(localStorage.waveRecent||'[]'),shown=[],queue=[]
+function toggleFav(d){
+ const u=d[2];fav.has(u)?fav.delete(u):fav.add(u);localStorage.wave=JSON.stringify([...fav]);syncFav()
+ if(view==='fav')show('fav')
 }
+function syncFav(){
+ for(let b of list.querySelectorAll('.star'))b.textContent=fav.has(b.url)?'★':'☆'
+ saveBtn.textContent=current&&fav.has(current[2])?'★ 已收藏':'☆ 收藏'
+}
+saveBtn.onclick=()=>toggleFav(current)
+function channels(arr){
+ shown=arr;list.replaceChildren();list.scrollTop=0
+ if(!arr.length)list.append(el('p',view==='recent'?'还没有播放记录':view==='fav'?'点击频道旁的星号即可收藏':'没有找到匹配的内容'))
+ let i=0
+ function batch(){
+  for(let end=Math.min(arr.length,i+100);i<end;i++){
+   let d=arr[i],a=row(flag(d[0])+'  '+d[1],()=>{queue=arr;play(d)})
+   a.firstChild.append(el('small',[region(d[0]),category(d),youtube(d)?'YouTube':m===2?'外部网站':'',d[4]].filter(Boolean).join(' · ')))
+   let b=el('button',fav.has(d[2])?'★':'☆',()=>toggleFav(d));b.className='star';b.url=d[2];b.title='收藏';a.append(b)
+  }
+  if(i<arr.length){let more=el('button','加载更多（'+i+' / '+arr.length+'）',()=>{more.remove();batch()});more.className='more';list.append(more)}
+ }
+ batch()
+}
+function step(n){if(queue.length)play(queue[(queue.indexOf(current)+n+queue.length)%queue.length])}
 function show(v,c=''){
  closeMenus();view=v;selected=v==='country'?c:'';list.replaceChildren();list.scrollTop=0;bar.replaceChildren()
- if(v==='home'){bar.innerHTML='选择国家或地区<time id="time"></time>';clock();for(let [k,a] of [...groups].sort((a,b)=>en.of(a[0]).localeCompare(en.of(b[0]))))row(flag(k)+'　'+region(k),()=>choose(k),a.length)}
- else{bar.append(el('button','←',()=>show('home')))
- if(v==='search'){let q=el('input');q.placeholder='搜索国家、地区或频道';q.type='search';bar.append(q);q.oninput=()=>channels(data.filter(([k,n])=>(region(k)+en.of(k)+n).toLowerCase().includes(q.value.trim().toLowerCase())));q.focus();channels(data.slice(0,100))}
- else if(v==='about'){bar.append('关于环球视听');list.innerHTML='<p>拖动地球旋转，滚轮缩放，点击亮点选择地区。收藏保存在本浏览器。<br><br>电视目录来自 <a href="https://iptv-org.github.io/">IPTV-org</a>，广播来自 <a href="https://www.radio-browser.info/">Radio Browser</a>。实景由第三方提供。部分直播可能受地区、网络或浏览器限制。<br><a href="licenses.txt">开源许可</a></p>'}
- else if(v==='cats'){bar.append('分类');for(let [k,a] of d3.group(data,d=>d[3]))row(k,()=>{show('category',k);channels(a)},a.length)}
- else if(v==='category')bar.append(c)
+ ;[...tabs.children].forEach((b,i)=>b.classList.toggle('active',i===['home','cats','fav','recent'].indexOf(({country:'home',category:'cats'})[v]||v)))
+ if(v==='home'){bar.innerHTML='<strong>'+names[m]+' · '+groups.size+' 个地区 · '+data.length+' 项</strong><time id="time"></time>';clock();for(let [k,a] of [...groups].sort((a,b)=>en.of(a[0]).localeCompare(en.of(b[0]))))row(flag(k)+'　'+region(k),()=>choose(k),a.length)}
+ else{bar.append(el('button','←',()=>show(v==='category'?'cats':'home')))
+ if(v==='search'){let q=el('input');q.placeholder='搜索地区、名称或分类';q.type='search';bar.append(q);q.oninput=()=>{let words=q.value.toLowerCase().trim().split(/\s+/);channels(data.filter(d=>{let s=[region(d[0]),en.of(d[0]),d[1],category(d),d[3],youtube(d)?'youtube':''].join(' ').toLowerCase();return words.every(w=>s.includes(w))}))};q.focus();channels(data)}
+ else if(v==='about'){bar.append('关于环球视听');list.innerHTML='<p>拖动地球旋转，滚轮缩放，点击亮点选择地区。收藏和最近播放保存在本浏览器。<br><br>电视目录来自 <a href="https://iptv-org.github.io/">IPTV-org</a>，广播来自 <a href="https://www.radio-browser.info/">Radio Browser</a>。实景和视频由各频道提供，部分需访问 YouTube。分时播出的频道可能暂时离线。<br><a href="licenses.txt">开源许可</a></p>'}
+ else if(v==='cats'){bar.append(names[m]+'分类');for(let [k,a] of d3.group(data,category))row(k,()=>show('category',k),a.length)}
+ else if(v==='category'){bar.append(c);channels(data.filter(d=>category(d)===c))}
+ else if(v==='recent'){bar.append('最近播放',el('button','清空',()=>{recentList=[];localStorage.removeItem('waveRecent');show('recent')}));channels(recentList.map(u=>data.find(d=>d[2]===u)).filter(Boolean))}
  else if(v==='fav'){bar.append('我的收藏 · '+names[m]);channels(data.filter(d=>fav.has(d[2])))}
- else{bar.append(region(c));channels(groups.get(c))}}
+ else{let arr=groups.get(c),sel=el('select');bar.append(el('strong',region(c)+' · '+arr.length),sel);sel.add(new Option('全部分类',''));for(let [k,a] of d3.group(arr,category))sel.add(new Option(k+' · '+a.length,k));sel.onchange=()=>channels(arr.filter(d=>!sel.value||category(d)===sel.value));channels(arr)}}
  draw()
 }
 function choose(c){let p=points.find(a=>a.c===c);if(p)[lon,lat]=p.xy;show('country',c)}
-function randomPlay(){let d=d3.shuffle(data.slice()).find(x=>x!==current)||data[0];choose(d[0]);play(d)}
+function randomPlay(){let d=d3.shuffle(data.slice()).find(x=>x!==current)||data[0];choose(d[0]);queue=data;play(d)}
 function stopPlay(){hls?.destroy();hls=null;screenBox.replaceChildren();player.hidden=true}
 const screenBox=$('screen')
 function play(d){
  stopPlay();current=d;let [c,n,u]=d;player.hidden=false;now.textContent=flag(c)+' '+n;msg.textContent='';source.href=u
- if(m===2){if(u.startsWith('https'))screenBox.append(el('p','点击下方链接，在实景提供方网站观看。'));else{let f=el('iframe');f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+u+'?autoplay=1';screenBox.append(f);source.href='https://youtu.be/'+u}return}
+ recentList=[u,...recentList.filter(a=>a!==u)].slice(0,60);localStorage.waveRecent=JSON.stringify(recentList);syncFav()
+ msg.textContent=d[4]||'';source.textContent='打开来源 ↗';if(queue.length===0)queue=data
+ if(m===2||youtube(d)){if(u.startsWith('https'))screenBox.append(el('p','点击下方链接，在实景提供方网站观看。'));else{let f=el('iframe');f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+u+'?autoplay=1';screenBox.append(f);source.href=d[5]||'https://youtu.be/'+u;source.textContent=d[5]?'访问官网 ↗':'在 YouTube 打开 ↗'}return}
  let v=el(m?'audio':'video');v.controls=v.autoplay=v.playsInline=true;screenBox.append(v)
  let fail=()=>{if(v.isConnected)msg.textContent='无法播放，请打开来源或尝试其他频道。'};v.onerror=fail
  if(u.includes('.m3u8')&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)fail()})}else v.src=u
@@ -60,4 +87,4 @@ map.onpointerleave=()=>{tip.hidden=true;hover=null;draw()}
 map.onpointercancel=()=>drag=null
 map.onpointerup=e=>{if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<5){let c=hit(e.offsetX,e.offsetY);if(c)choose(c)}drag=null}
 home();size();onresize=size
-d3.json('countries-110m.json').then(j=>{world=topojson.feature(j,j.objects.countries).features;for(let f of world){f.c=codes[f.id];if(f.c)points.push({c:f.c,xy:({US:[-99,39],FR:[2,47],JP:[138,36],IT:[12,43],GB:[-2,53]})[f.c]||d3.geoCentroid(f)})}draw()})
+d3.json('countries-110m.json').then(j=>{world=topojson.feature(j,j.objects.countries).features;for(let f of world){f.c=codes[f.id];if(f.c)points.push({c:f.c,xy:({US:[-99,39],FR:[2,47],JP:[138,36],IT:[12,43],GB:[-2,53]})[f.c]||d3.geoCentroid(f)})}for(const [c,xy] of Object.entries(centers))if(!points.some(p=>p.c===c))points.push({c,xy});draw()})
