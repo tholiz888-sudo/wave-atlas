@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: wave-atlas-8jx
+    runtime: static
+    buildCommand: test -s dist/index.html && test -s dist/data.js && test -s dist/countries-110m.json
+    staticPublishPath: ./dist
