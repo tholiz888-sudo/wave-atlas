@@ -1,4 +1,3 @@
-const jpOfficial={"HBC 北海道ニュース24": "UCCTpf5c_9HDo_OSu3aX8uFQ", "KYT 鹿儿岛读卖电视": "UCiyk6cY1ux2HCDycnMTksdg", "RBC News 24 · 冲绳": "UCl27leged0PT2kIrRtrFYKA", "Tokai TV News ONE · 东海": "UCUQ0AtI3k10_CyLYcu4WRVA", "UTY News 24h · 山梨": "UCk2oG--VyYST4SYyQkeadjA", "JapaNews24 · ANN 官方频道": "UCGCZAYq5Xxojl_tSXcVJhiQ"};
 media[0].push(...[
  [
   "JP",
@@ -223,6 +222,28 @@ media[0].push(...[
   "日语"
  ]
 ]);
+const tvExtras=[],matched=new Set(),guideTV=[],tvCounts=new Map()
+function totals(c){
+ if(!tvCounts.has(c))tvCounts.set(c,{ref:0,added:0,extra:0,link:0,old:0})
+ return tvCounts.get(c)
+}
+for(const d of media[0]){if(d[0]==='UK')d[0]='GB';totals(d[0]).old++}
+const langNames=new Intl.DisplayNames(['zh'],{type:'language',fallback:'none'})
+function language(s){return s.split(',').filter(Boolean).map(k=>{try{return langNames.of(k)||k}catch{return k}}).join(' / ')}
+for(const [c,n,i,urls,langs,geo,id,warning] of guide){
+ const old=media[0][i],stats=totals(c),page='https://famelack.com/tv/'+(c==='GB'?'uk':c.toLowerCase())+'/'+id
+ stats.ref++
+ if(old)matched.add(i);else stats.added++
+ const choices=urls.map(u=>u||old[2])
+ if(old&&!choices.includes(old[2]))choices.unshift(old[2])
+ if(!choices.length)stats.link++
+ const d=[c,n,choices[0]||page,old?.[3]||(/news|新闻|뉴스|nachrichten|noticias|nouvelles/i.test(n)?'news':'其他'),[language(langs),geo?'地区限制':'',warning].filter(Boolean).join(' · '),old?.[5]]
+ Object.assign(d,{choices,page,added:!old,alias:old?.[1]||'',external:!choices.length})
+ guideTV.push(d)
+}
+media[0].forEach((d,i)=>{if(!matched.has(i)){totals(d[0]).extra++;d.extra=true;tvExtras.push(d)}})
+media[0]=guideTV.concat(tvExtras)
+
 const $=id=>document.getElementById(id),el=(tag,t='',fn)=>{let e=document.createElement(tag);e.textContent=t;if(fn)e.onclick=fn;return e},names=['电视','广播','实景'],icons=['monitor','radio','video'],zh=new Intl.DisplayNames('zh',{type:'region'}),en=new Intl.DisplayNames('en',{type:'region'}),region=c=>zh.of(c)||c,flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))
 let m=0,data,groups,selected='',fav=new Set(JSON.parse(localStorage.wave||'[]')),hls,current,view,lon=95,lat=29,z=1,world,hover
 function closeMenus(){menu.hidden=modes.hidden=true}
@@ -251,7 +272,7 @@ function channels(arr){
  function batch(){
   for(let end=Math.min(arr.length,i+100);i<end;i++){
    let d=arr[i],a=row(flag(d[0])+'  '+d[1],()=>{queue=arr;play(d)})
-   a.firstChild.append(el('small',[region(d[0]),category(d),youtube(d)?'YouTube':m===2?'外部网站':'',d[4]].filter(Boolean).join(' · ')))
+   a.firstChild.append(el('small',[region(d[0]),category(d),d.external?'原站入口':youtube(d)?'YouTube':m===2?'外部网站':'',d[4]].filter(Boolean).join(' · ')))
    let b=el('button',fav.has(d[2])?'★':'☆',()=>toggleFav(d));b.className='star';b.url=d[2];b.title='收藏';a.append(b)
   }
   if(i<arr.length){let more=el('button','加载更多（'+i+' / '+arr.length+'）',()=>{more.remove();batch()});more.className='more';list.append(more)}
@@ -259,37 +280,69 @@ function channels(arr){
  batch()
 }
 function step(n){if(queue.length)play(queue[(queue.indexOf(current)+n+queue.length)%queue.length])}
+function comparison(){
+ const panel=$('comparison'),body=$('tableBody')
+ body.replaceChildren()
+ let sum=[0,0,0,0,0]
+ for(const [c,t] of [...tvCounts].sort((a,b)=>b[1].added-a[1].added||b[1].ref-a[1].ref)){
+  const tr=el('tr'),name=el('td')
+  name.append(el('button',flag(c)+' '+region(c),()=>{panel.close();if(m!==0)home(0);choose(c)}))
+  tr.append(name)
+  ;[t.old,t.ref,t.added,t.link,t.extra].forEach((v,i)=>{tr.append(el('td',v));sum[i]+=v})
+  body.append(tr)
+ }
+ $('sums').replaceChildren(...['合计',...sum].map(x=>el('th',x)))
+ panel.showModal()
+}
+function countryList(c){
+ const all=groups.get(c),sel=el('select'),title=el('strong',region(c)),switcher=$('directory')
+ bar.append(title,sel)
+ function filter(arr){
+  sel.replaceChildren(new Option('全部分类',''))
+  for(const [k,a] of d3.group(arr,category))sel.add(new Option(k+' · '+a.length,k))
+  sel.onchange=()=>{const picked=arr.filter(d=>!sel.value||category(d)===sel.value);title.textContent=region(c)+' · '+picked.length;channels(picked)}
+  sel.onchange()
+ }
+ if(m!==0){filter(all);return}
+ switcher.hidden=false
+ const refs=all.filter(d=>!d.extra),extras=all.filter(d=>d.extra),added=refs.filter(d=>d.added)
+ for(const [name,items] of [['原站目录',refs],['本次补入',added],['其他频道',extras]]){
+  const b=el('button',name+' '+items.length,()=>{for(const btn of switcher.children)btn.classList.toggle('active',btn===b);filter(items)})
+  b.disabled=!items.length;switcher.append(b)
+ }
+ switcher.querySelector('button:enabled').click()
+}
 function show(v,c=''){
+ $('directory').hidden=true;$('directory').replaceChildren()
+ if(v==='home'&&location.hash==='#compare'&&!world){}else if(m===0&&v==='country')history.replaceState(null,'','#tv/'+c)
+ else if(location.hash.startsWith('#tv/')||location.hash==='#compare')history.replaceState(null,'',location.pathname+location.search)
+
  closeMenus();view=v;selected=v==='country'?c:'';list.replaceChildren();list.scrollTop=0;bar.replaceChildren()
  ;[...tabs.children].forEach((b,i)=>b.classList.toggle('active',i===['home','cats','fav','recent'].indexOf(({country:'home',category:'cats'})[v]||v)))
- if(v==='home'){bar.innerHTML='<strong>'+names[m]+' · '+groups.size+' 个地区 · '+data.length+' 项</strong><time id="time"></time>';clock();for(let [k,a] of [...groups].sort((a,b)=>en.of(a[0]).localeCompare(en.of(b[0]))))row(flag(k)+'　'+region(k),()=>choose(k),a.length)}
+ if(v==='home'){bar.innerHTML='<strong>'+names[m]+' · '+groups.size+' 个地区 · '+data.length+' 项</strong><time id="time"></time>';clock();for(let [k,a] of [...groups].sort((a,b)=>en.of(a[0]).localeCompare(en.of(b[0]))))row(flag(k)+'　'+region(k),()=>choose(k),m===0?(totals(k).ref||'其他 '+a.length):a.length)}
  else{bar.append(el('button','←',()=>show(v==='category'?'cats':'home')))
- if(v==='search'){let q=el('input');q.placeholder='搜索地区、名称或分类';q.type='search';bar.append(q);q.oninput=()=>{let words=q.value.toLowerCase().trim().split(/\s+/);channels(data.filter(d=>{let s=[region(d[0]),en.of(d[0]),d[1],category(d),d[3],youtube(d)?'youtube':''].join(' ').toLowerCase();return words.every(w=>s.includes(w))}))};q.focus();channels(data)}
- else if(v==='about'){bar.append('关于环球视听');list.innerHTML='<p>拖动地球旋转，滚轮缩放，点击亮点选择地区。收藏和最近播放保存在本浏览器。<br><br>电视目录来自 <a href="https://iptv-org.github.io/">IPTV-org</a>，广播来自 <a href="https://www.radio-browser.info/">Radio Browser</a>。实景和视频由各频道提供，部分需访问 YouTube。分时播出的频道可能暂时离线。<br><a href="licenses.txt">开源许可</a></p>'}
+ if(v==='search'){let q=el('input');q.placeholder='搜索地区、名称或分类';q.type='search';bar.append(q);q.oninput=()=>{let words=q.value.toLowerCase().trim().split(/\s+/);channels(data.filter(d=>{let s=[region(d[0]),en.of(d[0]),d.alias||'',d[4]||'',d[1],category(d),d[3],youtube(d)?'youtube':''].join(' ').toLowerCase();return words.every(w=>s.includes(w))}))};q.focus();channels(data)}
+ else if(v==='about'){bar.append('关于环球视听');list.innerHTML='<p>拖动地球旋转，滚轮缩放，点击亮点选择地区。收藏和最近播放保存在本浏览器。<br><br>电视清单对照 <a href="https://famelack.com/">Famelack</a> 公开目录（2026-12-21），其他频道来自 <a href="https://iptv-org.github.io/">IPTV-org</a>，广播来自 <a href="https://www.radio-browser.info/">Radio Browser</a>。实景和视频由各频道提供，部分需访问 YouTube。分时播出的频道可能暂时离线。<br><a href="licenses.txt">开源许可</a></p>'}
  else if(v==='cats'){bar.append(names[m]+'分类');for(let [k,a] of d3.group(data,category))row(k,()=>show('category',k),a.length)}
  else if(v==='category'){bar.append(c);channels(data.filter(d=>category(d)===c))}
  else if(v==='recent'){bar.append('最近播放',el('button','清空',()=>{recentList=[];localStorage.removeItem('waveRecent');show('recent')}));channels(recentList.map(u=>data.find(d=>d[2]===u)).filter(Boolean))}
  else if(v==='fav'){bar.append('我的收藏 · '+names[m]);channels(data.filter(d=>fav.has(d[2])))}
- else{let arr=groups.get(c),sel=el('select');bar.append(el('strong',region(c)+' · '+arr.length),sel);sel.add(new Option('全部分类',''));for(let [k,a] of d3.group(arr,category))sel.add(new Option(k+' · '+a.length,k));sel.onchange=()=>channels(arr.filter(d=>!sel.value||category(d)===sel.value));channels(arr)
- if(c==='JP'&&m===0){
- const extra=el('details');extra.style.cssText='margin:12px 18px 24px;line-height:1.8;color:#bdc8d4;font-size:14px'
- extra.append(el('summary','另有 6 个官方入口 · 未确认直播'),el('p','未找到独立的新闻直播，以下链接前往发布方主页，不计入频道数。'))
- for(const [name,id] of Object.entries(jpOfficial)){
- const link=el('a',name+' ↗');link.href='https://www.youtube.com/channel/'+id+'/streams';link.target='_blank';link.rel='noopener';link.style.cssText='display:block;padding:7px 0';extra.append(link)}
- list.append(extra);sel.addEventListener('change',()=>{if(!sel.value)list.append(extra)})
- }
- }}
+ else countryList(c)}
  draw()
 }
 function choose(c){let p=points.find(a=>a.c===c);if(p)[lon,lat]=p.xy;show('country',c)}
 function randomPlay(){let d=d3.shuffle(data.slice()).find(x=>x!==current)||data[0];choose(d[0]);queue=data;play(d)}
 function stopPlay(){hls?.destroy();hls=null;screenBox.replaceChildren();player.hidden=true}
 const screenBox=$('screen')
-function play(d){
- stopPlay();current=d;let [c,n,u]=d;player.hidden=false;now.textContent=flag(c)+' '+n;msg.textContent='';source.href=u
- recentList=[u,...recentList.filter(a=>a!==u)].slice(0,60);localStorage.waveRecent=JSON.stringify(recentList);syncFav()
+function play(d,idx=0){
+ stopPlay();current=d;let [c,n,u]=d;u=d.choices?.[idx]||u;player.hidden=false;now.textContent=flag(c)+' '+n;msg.textContent='';source.href=u
+ recentList=[d[2],...recentList.filter(a=>a!==d[2])].slice(0,60);localStorage.waveRecent=JSON.stringify(recentList);syncFav()
  msg.textContent=d[4]||'';source.textContent='打开来源 ↗';if(queue.length===0)queue=data
- if(m===2||youtube(d)){if(u.startsWith('https'))screenBox.append(el('p','点击下方链接，在实景提供方网站观看。'));else{let f=el('iframe');f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+u+'?autoplay=1';screenBox.append(f);source.href=d[5]||'https://youtu.be/'+u;source.textContent=d[5]?(m===0?'在官方频道查找最新直播 ↗':'访问官网 ↗'):'在 YouTube 打开 ↗'}return}
+ const alt=$('alternate');alt.replaceChildren()
+ if(d.external){source.href=d.page;source.textContent='前往原站 ↗';screenBox.append(el('p','暂未确认可用的站内直播源，可到原站查看。'));return}
+ if(d.choices?.length>1)alt.append(el('button','换线路 '+(idx+1)+'/'+d.choices.length,()=>play(d,(idx+1)%d.choices.length)))
+ if(d.page){const a=el('a','原站页面 ↗');a.href=d.page;a.target='_blank';a.rel='noopener';alt.append(a)}
+ if(m===2||/^[a-zA-Z0-9_-]{11}$/.test(u)){if(u.startsWith('https'))screenBox.append(el('p','点击下方链接，在实景提供方网站观看。'));else{let f=el('iframe');f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+u+'?autoplay=1';screenBox.append(f);source.href=d[5]||'https://youtu.be/'+u;source.textContent=d[5]?(m===0?'在官方频道查找最新直播 ↗':'访问官网 ↗'):'在 YouTube 打开 ↗'}return}
  let v=el(m?'audio':'video');v.controls=v.autoplay=v.playsInline=true;screenBox.append(v)
  let fail=()=>{if(v.isConnected)msg.textContent='无法播放，请打开来源或尝试其他频道。'};v.onerror=fail
  if((u.includes('.m3u8')||u.includes('format=m3u8'))&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)fail()})}else v.src=u
@@ -319,5 +372,5 @@ map.onpointermove=e=>{let x=e.offsetX,y=e.offsetY;if(drag){lon=drag[2]-(x-drag[0
 map.onpointerleave=()=>{tip.hidden=true;hover=null;draw()}
 map.onpointercancel=()=>drag=null
 map.onpointerup=e=>{if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<5){let c=hit(e.offsetX,e.offsetY);if(c)choose(c)}drag=null}
-home();size();onresize=size;if(location.hash==="#tv/JP")choose("JP")
-d3.json('countries-110m.json').then(j=>{world=topojson.feature(j,j.objects.countries).features;for(let f of world){f.c=codes[f.id];if(f.c)points.push({c:f.c,xy:({US:[-99,39],FR:[2,47],JP:[138,36],IT:[12,43],GB:[-2,53]})[f.c]||d3.geoCentroid(f)})}for(const [c,xy] of Object.entries(centers))if(!points.some(p=>p.c===c))points.push({c,xy});if(selected==="JP"){lon=138;lat=36}draw()})
+const initialHash=location.hash;home();size();onresize=size;const startCode=initialHash.split('/')[1]?.toUpperCase();if(initialHash.startsWith('#tv/')&&groups.has(startCode))choose(startCode);if(initialHash==='#compare')comparison()
+d3.json('countries-110m.json').then(j=>{world=topojson.feature(j,j.objects.countries).features;for(let f of world){f.c=codes[f.id];if(f.c)points.push({c:f.c,xy:({US:[-99,39],FR:[2,47],JP:[138,36],IT:[12,43],GB:[-2,53]})[f.c]||d3.geoCentroid(f)})}for(const [c,xy] of Object.entries(centers))if(!points.some(p=>p.c===c))points.push({c,xy});const target=points.find(p=>p.c===selected);if(target)[lon,lat]=target.xy;draw()})
