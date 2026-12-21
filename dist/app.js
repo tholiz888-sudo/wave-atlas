@@ -1,3 +1,228 @@
+const jpOfficial={"HBC 北海道ニュース24": "UCCTpf5c_9HDo_OSu3aX8uFQ", "KYT 鹿儿岛读卖电视": "UCiyk6cY1ux2HCDycnMTksdg", "RBC News 24 · 冲绳": "UCl27leged0PT2kIrRtrFYKA", "Tokai TV News ONE · 东海": "UCUQ0AtI3k10_CyLYcu4WRVA", "UTY News 24h · 山梨": "UCk2oG--VyYST4SYyQkeadjA", "JapaNews24 · ANN 官方频道": "UCGCZAYq5Xxojl_tSXcVJhiQ"};
+media[0].push(...[
+ [
+  "JP",
+  "ABCテレビニュース · 关西",
+  "3Z7ZOgCT4SU",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCPW-5qfYGNR8XYrvESrqJKA/streams"
+ ],
+ [
+  "JP",
+  "Anileap · アニリープ公式",
+  "-RogqxfnBdg",
+  "music",
+  "日语",
+  "https://www.youtube.com/channel/UCR61XV4ROXhkcfLO31hTGuw/streams"
+ ],
+ [
+  "JP",
+  "ANN News · テレ朝NEWS24",
+  "coYw-eVU0Ks",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCGCZAYq5Xxojl_tSXcVJhiQ/streams"
+ ],
+ [
+  "JP",
+  "Earthquake Alert Channel · 地震快讯",
+  "4cVfyf3byr8",
+  "weather",
+  "日语",
+  "https://www.youtube.com/channel/UCNsidkYpIAQ4QaufptQBPHQ/streams"
+ ],
+ [
+  "JP",
+  "Fukuoka TNC News Broadcast · 福冈",
+  "A76bj7NZSs0",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCZ0U1AoJOKVdlejhjUU1fBg/streams"
+ ],
+ [
+  "JP",
+  "Hiroshima News 24 · 广岛",
+  "e2pgLUmaxGs",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCRnFGOp_mjaCYEhMzsE2iHA/streams"
+ ],
+ [
+  "JP",
+  "HTB Hokkaido News 24 · 北海道",
+  "tvgbZZYS4Nk",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCSWOnDD1KIriGmyQ7SgNA4A/streams"
+ ],
+ [
+  "JP",
+  "KBC News · 福冈",
+  "xEbGUGufpx0",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCS8ZQejq2CL-nZcnRWZCA5Q/streams"
+ ],
+ [
+  "JP",
+  "KTS News · 鹿児島",
+  "j0SW3bmbiMc",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCqPDZgcJtyPFhJM4qx-PuKg/streams"
+ ],
+ [
+  "JP",
+  "MRO · 北陆放送",
+  "TdMzAeHMNzI",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCF5te9Y8oBT7oVJNyQkhWWQ/streams"
+ ],
+ [
+  "JP",
+  "Nagoya TV News · 名古屋",
+  "-C6FE2m7kX8",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCWnOKASPkCBEL-_O8odMvtg/streams"
+ ],
+ [
+  "JP",
+  "Neko Atsume's Yard · 猫咪庭院",
+  "GbczJ3odUt4",
+  "relax",
+  "日语",
+  "https://www.youtube.com/channel/UCG-aicps4_a2CHGz443VB-g/streams"
+ ],
+ [
+  "JP",
+  "NTV News · 日テレ",
+  "t9kwjZBLI-A",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCuTAXTexrhetbOe3zgskJBQ/streams"
+ ],
+ [
+  "JP",
+  "Pokémon Kids TV English",
+  "HpxyHcKpouY",
+  "kids",
+  "英语",
+  "https://www.youtube.com/channel/UCgbfG5HoczHIkpzxLYH-8Ww/streams"
+ ],
+ [
+  "JP",
+  "Pokémon Kids TV Japanese",
+  "9N90nJ2gdw0",
+  "kids",
+  "日语",
+  "https://www.youtube.com/channel/UCH0JJtRn2syic5xxavMKQ4Q/streams"
+ ],
+ [
+  "JP",
+  "RCC News 24 · 广岛",
+  "ULlUyuSvvU4",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCATnyu9lou_Lw43gvyoh8uA/streams"
+ ],
+ [
+  "JP",
+  "RKB News 24 · 福冈",
+  "-LMD8BLA8PY",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCgrmHAblzN-QzMMgl2oNRog/streams"
+ ],
+ [
+  "JP",
+  "SBS News · 静冈",
+  "Zsac-CWpegI",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCOLVB0iYK8ahQ0mFn-lF-8g/streams"
+ ],
+ [
+  "JP",
+  "STV News Hokkaido · 北海道",
+  "Fc70w2PSU5I",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCOZv-6MiXqJdLpmYtR431Ow/streams"
+ ],
+ [
+  "JP",
+  "Su_Root · Earthquake Monitoring 地震监测",
+  "Vx6J7HM_Cb8",
+  "weather",
+  "日语",
+  "https://www.youtube.com/channel/UCArz15aqhp4UXuUVYYEY43g/streams"
+ ],
+ [
+  "JP",
+  "SUNTV News · 兵库",
+  "m9UTkNVzdKE",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCtf-aWCCwZPep5woQd9lAIQ/streams"
+ ],
+ [
+  "JP",
+  "TBS NEWS DIG",
+  "Anr15FA9OCI",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UC6AG81pAkf6Lbi_1VC5NmPA/streams"
+ ],
+ [
+  "JP",
+  "TOS News · 大分",
+  "ZUTj5tnJ0ts",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UChx_y6aLWNkifSDUt2TVAzg/streams"
+ ],
+ [
+  "JP",
+  "TV Kanazawa News · 金泽",
+  "QdJWeODVjvA",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCzeRR8rMI8IkjqGx_MFlUjQ/streams"
+ ],
+ [
+  "JP",
+  "アイドルマスターチャンネル",
+  "UfF610FGdDk",
+  "music",
+  "日语",
+  "https://www.youtube.com/channel/UCe3uJZIjfYwNNR0S6W3GvEA/streams"
+ ],
+ [
+  "JP",
+  "FNN プライムオンライン",
+  "r638vMhgmGA",
+  "news",
+  "日语",
+  "https://www.youtube.com/channel/UCoQBJMzcwmXrRSHBFAlTsIw/streams"
+ ],
+ [
+  "JP",
+  "CGNTV Japan",
+  "https://d2p4mrcwl6ly4.cloudfront.net/out/v1/8d50f69fdbbf411a8d302743e4263716/CGNWebLiveJP.m3u8",
+  "religious",
+  "日语"
+ ],
+ [
+  "JP",
+  "GSTV",
+  "https://japaneast.av.mk.io/mediakindcdn-mediakind/ca01a143-f823-4432-b670-c22ff9643ce4/index.qfm/manifest(format=m3u8-cmaf)",
+  "shop",
+  "日语"
+ ]
+]);
 const $=id=>document.getElementById(id),el=(tag,t='',fn)=>{let e=document.createElement(tag);e.textContent=t;if(fn)e.onclick=fn;return e},names=['电视','广播','实景'],icons=['monitor','radio','video'],zh=new Intl.DisplayNames('zh',{type:'region'}),en=new Intl.DisplayNames('en',{type:'region'}),region=c=>zh.of(c)||c,flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))
 let m=0,data,groups,selected='',fav=new Set(JSON.parse(localStorage.wave||'[]')),hls,current,view,lon=95,lat=29,z=1,world,hover
 function closeMenus(){menu.hidden=modes.hidden=true}
@@ -45,7 +270,15 @@ function show(v,c=''){
  else if(v==='category'){bar.append(c);channels(data.filter(d=>category(d)===c))}
  else if(v==='recent'){bar.append('最近播放',el('button','清空',()=>{recentList=[];localStorage.removeItem('waveRecent');show('recent')}));channels(recentList.map(u=>data.find(d=>d[2]===u)).filter(Boolean))}
  else if(v==='fav'){bar.append('我的收藏 · '+names[m]);channels(data.filter(d=>fav.has(d[2])))}
- else{let arr=groups.get(c),sel=el('select');bar.append(el('strong',region(c)+' · '+arr.length),sel);sel.add(new Option('全部分类',''));for(let [k,a] of d3.group(arr,category))sel.add(new Option(k+' · '+a.length,k));sel.onchange=()=>channels(arr.filter(d=>!sel.value||category(d)===sel.value));channels(arr)}}
+ else{let arr=groups.get(c),sel=el('select');bar.append(el('strong',region(c)+' · '+arr.length),sel);sel.add(new Option('全部分类',''));for(let [k,a] of d3.group(arr,category))sel.add(new Option(k+' · '+a.length,k));sel.onchange=()=>channels(arr.filter(d=>!sel.value||category(d)===sel.value));channels(arr)
+ if(c==='JP'&&m===0){
+ const extra=el('details');extra.style.cssText='margin:12px 18px 24px;line-height:1.8;color:#bdc8d4;font-size:14px'
+ extra.append(el('summary','另有 6 个官方入口 · 未确认直播'),el('p','未找到独立的新闻直播，以下链接前往发布方主页，不计入频道数。'))
+ for(const [name,id] of Object.entries(jpOfficial)){
+ const link=el('a',name+' ↗');link.href='https://www.youtube.com/channel/'+id+'/streams';link.target='_blank';link.rel='noopener';link.style.cssText='display:block;padding:7px 0';extra.append(link)}
+ list.append(extra);sel.addEventListener('change',()=>{if(!sel.value)list.append(extra)})
+ }
+ }}
  draw()
 }
 function choose(c){let p=points.find(a=>a.c===c);if(p)[lon,lat]=p.xy;show('country',c)}
@@ -56,10 +289,10 @@ function play(d){
  stopPlay();current=d;let [c,n,u]=d;player.hidden=false;now.textContent=flag(c)+' '+n;msg.textContent='';source.href=u
  recentList=[u,...recentList.filter(a=>a!==u)].slice(0,60);localStorage.waveRecent=JSON.stringify(recentList);syncFav()
  msg.textContent=d[4]||'';source.textContent='打开来源 ↗';if(queue.length===0)queue=data
- if(m===2||youtube(d)){if(u.startsWith('https'))screenBox.append(el('p','点击下方链接，在实景提供方网站观看。'));else{let f=el('iframe');f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+u+'?autoplay=1';screenBox.append(f);source.href=d[5]||'https://youtu.be/'+u;source.textContent=d[5]?'访问官网 ↗':'在 YouTube 打开 ↗'}return}
+ if(m===2||youtube(d)){if(u.startsWith('https'))screenBox.append(el('p','点击下方链接，在实景提供方网站观看。'));else{let f=el('iframe');f.allowFullscreen=true;f.src='https://www.youtube.com/embed/'+u+'?autoplay=1';screenBox.append(f);source.href=d[5]||'https://youtu.be/'+u;source.textContent=d[5]?(m===0?'在官方频道查找最新直播 ↗':'访问官网 ↗'):'在 YouTube 打开 ↗'}return}
  let v=el(m?'audio':'video');v.controls=v.autoplay=v.playsInline=true;screenBox.append(v)
  let fail=()=>{if(v.isConnected)msg.textContent='无法播放，请打开来源或尝试其他频道。'};v.onerror=fail
- if(u.includes('.m3u8')&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)fail()})}else v.src=u
+ if((u.includes('.m3u8')||u.includes('format=m3u8'))&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v);hls.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)fail()})}else v.src=u
 }
 onkeydown=e=>{if(e.key==='Escape'){closeMenus();stopPlay()}}
 const ctx=map.getContext('2d'),proj=d3.geoOrthographic().precision(.45),path=d3.geoPath(proj,ctx),grid=d3.geoGraticule10(),stars=Array.from({length:950},()=>[Math.random(),Math.random(),Math.random()]);let points=[],w,h,r,drag
@@ -86,5 +319,5 @@ map.onpointermove=e=>{let x=e.offsetX,y=e.offsetY;if(drag){lon=drag[2]-(x-drag[0
 map.onpointerleave=()=>{tip.hidden=true;hover=null;draw()}
 map.onpointercancel=()=>drag=null
 map.onpointerup=e=>{if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<5){let c=hit(e.offsetX,e.offsetY);if(c)choose(c)}drag=null}
-home();size();onresize=size
-d3.json('countries-110m.json').then(j=>{world=topojson.feature(j,j.objects.countries).features;for(let f of world){f.c=codes[f.id];if(f.c)points.push({c:f.c,xy:({US:[-99,39],FR:[2,47],JP:[138,36],IT:[12,43],GB:[-2,53]})[f.c]||d3.geoCentroid(f)})}for(const [c,xy] of Object.entries(centers))if(!points.some(p=>p.c===c))points.push({c,xy});draw()})
+home();size();onresize=size;if(location.hash==="#tv/JP")choose("JP")
+d3.json('countries-110m.json').then(j=>{world=topojson.feature(j,j.objects.countries).features;for(let f of world){f.c=codes[f.id];if(f.c)points.push({c:f.c,xy:({US:[-99,39],FR:[2,47],JP:[138,36],IT:[12,43],GB:[-2,53]})[f.c]||d3.geoCentroid(f)})}for(const [c,xy] of Object.entries(centers))if(!points.some(p=>p.c===c))points.push({c,xy});if(selected==="JP"){lon=138;lat=36}draw()})
